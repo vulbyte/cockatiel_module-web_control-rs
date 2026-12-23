@@ -1,0 +1,705 @@
+/* Reusable components: tables, badges, dialogs, hotkey bars, modals. */
+
+.view {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  overflow: hidden;
+}
+
+.view-scroll {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 0.25rem;
+  overflow-anchor: none;
+}
+
+/* Tables */
+table.list {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.75rem;
+}
+
+table.list th,
+table.list td {
+  padding: 0.1rem 0.5rem;
+  text-align: left;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+table.list th {
+  position: sticky;
+  top: 0;
+  background: var(--color-elevated);
+  color: var(--color-fg-dim);
+  border-bottom: 1px solid var(--color-border);
+  font-weight: 700;
+}
+
+table.list tr.cursor td {
+  background: var(--color-header-active);
+}
+
+table.list tr.sel td {
+  background: var(--color-selection-bg);
+  color: var(--color-selection-fg);
+}
+
+/* Spreadsheet-style column mode: selected header, tinted column cells, and the
+   row/column intersection cell. */
+table.list th.col-sel {
+  color: var(--color-accent);
+  background: color-mix(in srgb, var(--color-accent) 16%, var(--color-elevated));
+  border-bottom-color: var(--color-accent);
+}
+table.list td.col-sel-cell {
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--color-accent) 30%, transparent);
+}
+table.list tr.cursor td.col-intersection {
+  background: color-mix(in srgb, var(--color-accent) 30%, var(--color-header-active));
+  box-shadow: inset 0 0 0 1px var(--color-accent);
+}
+
+/* Fixed layout stops columns shifting horizontally as cell content changes. */
+table.list.fixed {
+  table-layout: fixed;
+}
+
+table.list.fixed th,
+table.list.fixed td {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Group header rows ([ENGINE], [ADAPTERS], ...) — high contrast (accent). */
+table.list tr.group-header td {
+  color: var(--group-header-fg);
+  font-weight: 700;
+  background: var(--group-header-bg);
+  border-top: 1px solid var(--color-border);
+  border-bottom: 1px solid var(--color-border);
+}
+
+.chip.dim {
+  opacity: 0.4;
+  cursor: default;
+}
+
+.warn-text {
+  color: var(--color-warn);
+}
+
+/* Badges */
+.badge {
+  display: inline-block;
+  padding: 0 0.35rem;
+  border-radius: 0.2rem;
+  font-size: 0.7rem;
+  font-weight: 700;
+}
+
+.badge.ok { background: color-mix(in srgb, var(--color-ok) 20%, transparent); color: var(--color-ok); }
+.badge.err { background: color-mix(in srgb, var(--color-err) 20%, transparent); color: var(--color-err); }
+.badge.warn { background: color-mix(in srgb, var(--color-warn) 20%, transparent); color: var(--color-warn); }
+.badge.dim { background: color-mix(in srgb, var(--color-fg-dim) 20%, transparent); color: var(--color-fg-dim); }
+.badge.cyan { background: color-mix(in srgb, var(--color-info) 20%, transparent); color: var(--color-info); }
+
+/* Hotkey bar */
+.hotkeys {
+  padding: 0.25rem 0.5rem;
+  border-top: 1px solid var(--color-border);
+  font-size: 0.72rem;
+  color: var(--color-fg-dim);
+  white-space: pre-wrap;
+}
+
+/* Modals / overlays */
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.7);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 100;
+}
+
+.modal-box {
+  background: var(--subwindow-bg);
+  border: 1px solid var(--color-border-active);
+  padding: 1rem;
+  min-width: 20rem;
+  max-width: 90%;
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  color: var(--color-fg);
+}
+
+.modal-box h2 {
+  font-size: 0.9rem;
+  color: var(--color-accent);
+}
+
+.modal-box input,
+.modal-box select {
+  background: var(--color-bg);
+  color: var(--color-fg);
+  border: 1px solid var(--color-border);
+  padding: 0.35rem 0.5rem;
+  font-family: var(--font);
+  font-size: 0.8rem;
+}
+
+.modal-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.btn {
+  background: var(--button-bg);
+  color: var(--button-fg);
+  border: 1px solid var(--button-border);
+  padding: 0.35rem 0.75rem;
+  font-family: var(--font);
+  font-size: 0.8rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.btn:hover {
+  background: var(--button-hover-bg);
+  color: var(--button-hover-fg);
+}
+
+.hint {
+  color: var(--color-fg-dim);
+  font-size: 0.72rem;
+}
+
+/* Chart toolbar / chips */
+.chart-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  align-items: center;
+  padding: 0.25rem 0.5rem;
+  border-bottom: 1px solid var(--color-border);
+  font-size: 0.72rem;
+}
+
+.chart-toolbar .chip {
+  padding: 0 0.35rem;
+  border: 1px solid var(--color-border);
+  cursor: pointer;
+  user-select: none;
+  color: var(--color-fg);
+}
+
+.chart-toolbar .chip.on {
+  background: color-mix(in srgb, var(--color-accent) 20%, transparent);
+  border-color: var(--color-accent);
+  color: var(--color-accent);
+}
+
+.chart-toolbar .chip.hover {
+  border-color: var(--color-fg);
+}
+
+canvas.chart {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* Prompt dialog */
+.prompt-box {
+  flex: 1;
+  min-height: 0;
+  padding: 0.5rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  overflow-y: auto;
+  color: var(--color-fg);
+}
+
+.prompt-title {
+  font-weight: 700;
+  color: var(--color-accent);
+}
+
+.prompt-countdown {
+  color: var(--color-warn);
+}
+
+.prompt-input {
+  background: var(--color-bg);
+  color: var(--color-fg);
+  border: 1px solid var(--color-border);
+  padding: 0.3rem 0.4rem;
+  font-family: var(--font);
+}
+
+.answer-row {
+  display: flex;
+  gap: 1rem;
+  font-weight: 700;
+}
+
+.answer-row .yes { color: var(--color-ok); }
+.answer-row .no { color: var(--color-err); }
+
+/* Theme picker list */
+.theme-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.1rem;
+  border: 1px solid var(--color-border);
+  max-height: 45vh;
+  overflow-y: auto;
+}
+
+.theme-item {
+  padding: 0.3rem 0.5rem;
+  cursor: pointer;
+  color: var(--color-fg);
+  border-left: 3px solid transparent;
+}
+
+.theme-item:hover,
+.theme-item.sel {
+  background: var(--color-selection-bg);
+  color: var(--color-selection-fg);
+  border-left-color: var(--color-accent);
+}
+
+/* Audit: selected entry's full reason/message (markers highlighted). */
+.audit-detail {
+  flex: none;
+  max-height: 40%;
+  overflow-y: auto;
+  border-top: 1px solid var(--color-border);
+  padding: 0.25rem 0.5rem;
+  font-size: 0.75rem;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.audit-detail-label {
+  color: var(--color-fg-dim);
+  font-weight: 700;
+  margin-top: 0.15rem;
+}
+
+.audit-detail .audit-mark {
+  color: var(--color-err);
+  font-weight: 700;
+  background: color-mix(in srgb, var(--color-err) 18%, transparent);
+}
+
+/* Profiles: table cell codes + management modal. */
+.profiles-cell .prof-code { color: var(--color-fg-dim); }
+.profiles-cell .prof-active { color: var(--color-accent); font-weight: 700; }
+
+/* One column per profile: membership dot / adapter X. */
+.profile-cell {
+  text-align: center;
+  cursor: pointer;
+}
+.profile-cell.profile-adapter {
+  cursor: default;
+}
+.profile-cell .profile-dot {
+  font-size: 0.7rem;
+  line-height: 1;
+  color: var(--pc, inherit);
+}
+.profile-cell .profile-dot.profile-dot-active {
+  background: var(--pc, currentColor);
+  color: var(--color-bg);
+  border-radius: 0.2rem;
+  padding: 0 0.1rem;
+}
+.profile-cell .profile-x {
+  color: var(--color-fg-dim);
+  opacity: 0.45;
+  font-weight: 700;
+}
+
+/* Auto-dismissing notice (adapter toggle attempt). */
+.ck-notice {
+  position: fixed;
+  left: 50%;
+  bottom: 1.5rem;
+  transform: translateX(-50%);
+  z-index: 200;
+  max-width: 80vw;
+  padding: 0.5rem 0.85rem;
+  background: var(--color-elevated);
+  color: var(--color-fg);
+  border: 1px solid var(--color-border-active);
+  font-size: 0.75rem;
+  box-shadow: 0 0.2rem 0.8rem rgba(0, 0, 0, 0.5);
+}
+
+.color-swatch {
+  display: inline-block;
+  width: 0.8rem;
+  height: 0.8rem;
+  border-radius: 50%;
+  border: 1px solid var(--color-border);
+  vertical-align: middle;
+  margin-right: 0.25rem;
+}
+
+.profiles-abbr {
+  font-weight: 700;
+  font-family: monospace;
+}
+
+.profiles-box {
+  width: 46rem;
+  max-width: 92vw;
+  max-height: 88vh;
+  overflow-y: auto;
+}
+
+.profiles-layout {
+  display: flex;
+  gap: 0.75rem;
+  min-height: 0;
+}
+
+.profiles-list {
+  flex: 0 0 15rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.1rem;
+  border: 1px solid var(--color-border);
+  max-height: 45vh;
+  overflow-y: auto;
+}
+
+.profiles-item {
+  padding: 0.3rem 0.5rem;
+  cursor: pointer;
+  border-left: 3px solid transparent;
+}
+
+.profiles-item:hover,
+.profiles-item.sel {
+  background: var(--color-selection-bg);
+  color: var(--color-selection-fg);
+  border-left-color: var(--color-accent);
+}
+
+.profiles-detail {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.profiles-label {
+  color: var(--color-fg-dim);
+  font-weight: 700;
+  margin-top: 0.15rem;
+}
+
+.profiles-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+}
+
+.profiles-chips .chip {
+  padding: 0 0.35rem;
+  border: 1px solid var(--color-border);
+  cursor: pointer;
+  user-select: none;
+}
+
+.profiles-chips .chip.on {
+  background: color-mix(in srgb, var(--color-accent) 20%, transparent);
+  border-color: var(--color-accent);
+  color: var(--color-accent);
+}
+
+.profiles-mods {
+  display: flex;
+  flex-direction: column;
+  gap: 0.05rem;
+  max-height: 22vh;
+  overflow-y: auto;
+  border: 1px solid var(--color-border);
+  padding: 0.25rem 0.5rem;
+}
+
+.profiles-check {
+  font-size: 0.75rem;
+  cursor: pointer;
+}
+
+.profiles-rename,
+.profiles-create {
+  display: flex;
+  gap: 0.4rem;
+  align-items: center;
+}
+
+.profiles-membership-toggle:hover {
+  color: var(--color-accent);
+}
+
+.profiles-error {
+  color: var(--color-err);
+  font-size: 0.75rem;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.btn.danger {
+  border-color: var(--color-err);
+  color: var(--color-err);
+}
+
+/* Config editor modal. */
+.config-box {
+  width: 52rem;
+  max-width: 94vw;
+  max-height: 90vh;
+  overflow-y: auto;
+}
+
+.config-target-row,
+.config-env-add {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+}
+
+.config-label {
+  color: var(--color-fg-dim);
+  font-weight: 700;
+  font-size: 0.72rem;
+}
+
+.config-target {
+  flex: 1;
+  min-width: 0;
+}
+
+.config-tabs {
+  display: flex;
+  gap: 0.35rem;
+}
+
+.config-tabs .chip {
+  padding: 0 0.35rem;
+  border: 1px solid var(--color-border);
+  cursor: pointer;
+  user-select: none;
+}
+
+.config-tabs .chip.on {
+  background: color-mix(in srgb, var(--color-accent) 20%, transparent);
+  border-color: var(--color-accent);
+  color: var(--color-accent);
+}
+
+.config-json {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+
+.config-textarea {
+  width: 100%;
+  min-height: 20rem;
+  resize: vertical;
+  background: var(--color-bg);
+  color: var(--color-fg);
+  border: 1px solid var(--color-border);
+  padding: 0.4rem 0.5rem;
+  font-family: var(--font);
+  font-size: 0.75rem;
+  line-height: 1.35;
+  white-space: pre;
+  overflow-wrap: normal;
+}
+
+.config-env {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+
+.config-env-table {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  border: 1px solid var(--color-border);
+  padding: 0.25rem 0.5rem;
+  max-height: 40vh;
+  overflow-y: auto;
+}
+
+.config-env-row {
+  display: flex;
+  gap: 0.4rem;
+  align-items: center;
+  font-size: 0.75rem;
+}
+
+.config-env-row.removed .config-env-key,
+.config-env-row.removed .config-env-mask {
+  text-decoration: line-through;
+  opacity: 0.5;
+}
+
+.config-env-key {
+  flex: 0 0 14rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-weight: 700;
+  color: var(--color-fg);
+}
+
+.config-env-mask {
+  flex: 0 0 auto;
+  color: var(--color-fg-dim);
+  letter-spacing: 0.1rem;
+}
+
+.config-env-value {
+  flex: 1;
+  min-width: 6rem;
+  background: var(--color-bg);
+  color: var(--color-fg);
+  border: 1px solid var(--color-border);
+  padding: 0.25rem 0.4rem;
+  font-family: var(--font);
+  font-size: 0.75rem;
+}
+
+.config-env-remove {
+  flex: 0 0 auto;
+  padding: 0.2rem 0.5rem;
+  font-size: 0.72rem;
+}
+
+.config-error {
+  color: var(--color-err);
+  font-size: 0.75rem;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.config-ok {
+  color: var(--color-ok);
+  font-size: 0.75rem;
+}
+
+.config-note {
+  color: var(--color-warn);
+  font-size: 0.72rem;
+}
+
+/* Metrics graph selectors (graph view, metrics mode). */
+.metrics-select,
+.metrics-source {
+  background: var(--color-bg);
+  color: var(--color-fg);
+  border: 1px solid var(--color-border);
+  padding: 0.1rem 0.3rem;
+  font-family: var(--font);
+  font-size: 0.72rem;
+}
+
+.metrics-source {
+  width: 8rem;
+}
+
+/* Metrics viewer: scrollable metric list above the chart. */
+.metrics-list-wrap {
+  flex: 0 1 auto;
+  max-height: 45%;
+  min-height: 0;
+  overflow-y: auto;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.metrics-table th,
+.metrics-table td {
+  font-size: 0.72rem;
+}
+
+.metrics-table tbody tr {
+  cursor: pointer;
+}
+
+/* Database manager modal. */
+.db-box {
+  width: 52rem;
+  max-width: 94vw;
+  max-height: 90vh;
+  overflow-y: auto;
+}
+
+.db-table td.db-path {
+  max-width: 26rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  color: var(--color-fg-dim);
+}
+
+.db-stats-info {
+  border: 1px solid var(--color-border);
+  padding: 0.25rem 0.5rem;
+}
+
+.db-stats-pre {
+  margin: 0;
+  font-family: var(--font);
+  font-size: 0.75rem;
+  color: var(--color-fg);
+  white-space: pre-wrap;
+}
+
+.db-cleanup {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  align-items: center;
+  padding-top: 0.25rem;
+  border-top: 1px solid var(--color-border);
+}
+
+.db-days {
+  width: 5rem;
+  background: var(--color-bg);
+  color: var(--color-fg);
+  border: 1px solid var(--color-border);
+  padding: 0.25rem 0.4rem;
+  font-family: var(--font);
+  font-size: 0.75rem;
+}
+
+.db-preview {
+  color: var(--color-fg-dim);
+  font-size: 0.75rem;
+}
+
+.btn:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+

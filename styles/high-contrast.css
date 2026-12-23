@@ -1,0 +1,36 @@
+/* high-contrast — black/white with yellow for selection/active/highlight. */
+:root {
+  --color-bg: #000000;
+  --color-panel: #000000;
+  --color-elevated: #101010;
+  --color-header: #000000;
+  --color-header-active: #2a2a2a;
+  --color-fg: #ffffff;
+  --color-fg-dim: #c8c8c8;
+  --color-fg-inverse: #000000;
+  --color-border: #ffffff;
+  --color-border-active: #ffff00;
+  --color-divider: #ffffff;
+  --color-accent: #ffff00;
+  --color-accent-fg: #000000;
+  --color-selection-bg: #ffff00;
+  --color-selection-fg: #000000;
+  --color-ok: #00ff00;
+  --color-warn: #ffff00;
+  --color-err: #ff3030;
+  --color-info: #00ffff;
+  --color-magenta: #ff00ff;
+  --color-blue: #00ffff;
+  --color-gray: #9a9a9a;
+  --button-bg: #000000;
+  --button-fg: #ffffff;
+  --button-border: #ffffff;
+  --button-hover-bg: #ffff00;
+  --button-hover-fg: #000000;
+  --frame-border: #ffffff;
+  --subwindow-bg: #000000;
+  --status-bg: #000000;
+  --status-fg: #ffffff;
+  --group-header-bg: #101010;
+  --group-header-fg: #ffff00;
+}

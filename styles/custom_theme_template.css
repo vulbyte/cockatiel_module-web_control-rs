@@ -1,0 +1,57 @@
+/* ===========================================================================
+   custom_theme_template.css — copy this file, rename it (e.g. cyberpunk.css),
+   edit the values, then pick it from the "change theme" browser.
+
+   Every variable below is what the UI uses. Anything you omit falls back to the
+   modern-terminal defaults, so you only need to override what you change.
+   =========================================================================== */
+:root {
+  /* surfaces */
+  --color-bg: #0e0e10;          /* app background */
+  --color-panel: #161618;       /* pane / subwindow background */
+  --color-elevated: #1d1d20;    /* table headers, toolbars, menus */
+  --color-header: #1d1d20;      /* pane title bar */
+  --color-header-active: #2a2a30; /* focused pane title bar / selected row */
+
+  /* text */
+  --color-fg: #d0d0d4;          /* primary text */
+  --color-fg-dim: #7a7a82;      /* secondary / muted text */
+  --color-fg-inverse: #000000;  /* text on accent fills */
+
+  /* borders */
+  --color-border: #2a2a2e;
+  --color-border-active: #4a4a52; /* focused pane border */
+  --color-divider: #2a2a2e;       /* draggable split dividers */
+
+  /* accent + selection */
+  --color-accent: #22d3ee;        /* cyan highlight (title, group headers) */
+  --color-accent-fg: #000000;
+  --color-selection-bg: #ffffff;  /* highlighted dropdown / menu row */
+  --color-selection-fg: #000000;
+
+  /* semantic */
+  --color-ok: #4ade80;
+  --color-warn: #facc15;
+  --color-err: #f87171;
+  --color-info: #22d3ee;
+  --color-magenta: #e879f9;
+  --color-blue: #60a5fa;
+  --color-gray: #6b6b73;
+
+  /* buttons */
+  --button-bg: #2a2a30;
+  --button-fg: #d0d0d4;
+  --button-border: #2a2a2e;
+  --button-hover-bg: #22d3ee;
+  --button-hover-fg: #000000;
+
+  /* frames / subwindows */
+  --frame-border: #2a2a2e;
+  --subwindow-bg: #161618;
+
+  /* status bar + group header rows */
+  --status-bg: #000000;
+  --status-fg: #7a7a82;
+  --group-header-bg: #1a1a1d;
+  --group-header-fg: #22d3ee;
+}

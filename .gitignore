@@ -1,0 +1,15 @@
+/target/
+config.json
+.env
+web_control_config.json
+# dev-mode config files (generated; may contain a control token)
+dev-*.json
+default-*.json
+*.db
+*.log
+.DS_Store
+*.pem
+*.key
+state.json
+web-control.json
+bridge.json

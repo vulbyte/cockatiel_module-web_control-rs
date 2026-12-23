@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>cockatiel</title>
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/layout.css">
+  <link rel="stylesheet" href="css/components.css">
+</head>
+<body>
+  <div id="app">
+    <div id="panes"></div>
+    <div id="hotkey-bar"></div>
+    <div id="status-bar"></div>
+  </div>
+
+  <div id="token-modal" class="modal-overlay hidden">
+    <div class="modal-box">
+      <h2>connect</h2>
+      <p>Enter the bridge token from <code>web_control_config.json</code>.</p>
+      <input id="token-input" type="password" autocomplete="off" placeholder="token">
+      <div class="modal-row">
+        <span class="hint">stored locally on this device</span>
+        <button id="token-connect" class="btn">connect</button>
+      </div>
+      <p id="token-error" class="error hidden"></p>
+    </div>
+  </div>
+
+  <div id="overlay-root"></div>
+
+  <!-- Served by the bridge, these markers are replaced with the real token and
+       WS port so the page authenticates itself (no manual copy/paste). When the
+       file is opened raw (file://), the markers stay literal and we fall back to
+       the prompt with the default port. -->
+  <script>
+    (function () {
+      var t = "__CK_TOKEN__";
+      var p = "__CK_WS_PORT__";
+      var th = "__CK_THEME__";
+      var dv = "__CK_DEV__";
+      window.CK_INJECTED = {
+        token: (t === "__CK_TOKEN__") ? "" : t,
+        ws_port: (p === "__CK_WS_PORT__") ? 9737 : (parseInt(p, 10) || 9737),
+        theme: (th === "__CK_THEME__") ? "" : th,
+        dev: (dv === "__CK_DEV__") ? false : (dv === "1")
+      };
+    })();
+  </script>
+
+  <script src="js/format.js"></script>
+  <script src="js/theme.js"></script>
+  <script src="js/store.js"></script>
+  <script src="js/ws.js"></script>
+  <script src="js/keymap.js"></script>
+  <script src="js/layout.js"></script>
+  <script src="js/chart.js"></script>
+  <script src="js/views/info.js"></script>
+  <script src="js/views/logs.js"></script>
+  <script src="js/views/graph.js"></script>
+  <script src="js/views/metrics.js"></script>
+  <script src="js/views/modules.js"></script>
+  <script src="js/views/config.js"></script>
+  <script src="js/views/dbManager.js"></script>
+  <script src="js/views/prompts.js"></script>
+  <script src="js/views/users.js"></script>
+  <script src="js/views/audit.js"></script>
+  <script src="js/views/timeline.js"></script>
+  <script src="js/views/streamManager.js"></script>
+  <script src="js/views/userManagement.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>

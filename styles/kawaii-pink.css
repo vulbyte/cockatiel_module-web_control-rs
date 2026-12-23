@@ -1,0 +1,36 @@
+/* kawaii-pink — a cute purple with pastel pink/lilac highlights. */
+:root {
+  --color-bg: #1a1326;
+  --color-panel: #241a33;
+  --color-elevated: #2e2140;
+  --color-header: #2e2140;
+  --color-header-active: #3d2c54;
+  --color-fg: #f3e9ff;
+  --color-fg-dim: #b9a6d6;
+  --color-fg-inverse: #1a1326;
+  --color-border: #3d2c54;
+  --color-border-active: #ff9ecb;
+  --color-divider: #3d2c54;
+  --color-accent: #ff9ecb;
+  --color-accent-fg: #1a1326;
+  --color-selection-bg: #ff9ecb;
+  --color-selection-fg: #1a1326;
+  --color-ok: #a0f0c0;
+  --color-warn: #ffe08a;
+  --color-err: #ff8fa3;
+  --color-info: #b8c0ff;
+  --color-magenta: #ff9ecb;
+  --color-blue: #b8c0ff;
+  --color-gray: #7a6b8f;
+  --button-bg: #3d2c54;
+  --button-fg: #f3e9ff;
+  --button-border: #3d2c54;
+  --button-hover-bg: #ff9ecb;
+  --button-hover-fg: #1a1326;
+  --frame-border: #3d2c54;
+  --subwindow-bg: #241a33;
+  --status-bg: #1a1326;
+  --status-fg: #b9a6d6;
+  --group-header-bg: #2e2140;
+  --group-header-fg: #ff9ecb;
+}

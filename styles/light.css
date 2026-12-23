@@ -1,0 +1,36 @@
+/* light — a soft pastel light mode. */
+:root {
+  --color-bg: #f6f3f9;
+  --color-panel: #ffffff;
+  --color-elevated: #efeaf5;
+  --color-header: #efeaf5;
+  --color-header-active: #e2d8f0;
+  --color-fg: #2a2433;
+  --color-fg-dim: #7a7085;
+  --color-fg-inverse: #ffffff;
+  --color-border: #d8d0e2;
+  --color-border-active: #9a7fd0;
+  --color-divider: #d8d0e2;
+  --color-accent: #7c5cff;
+  --color-accent-fg: #ffffff;
+  --color-selection-bg: #7c5cff;
+  --color-selection-fg: #ffffff;
+  --color-ok: #2e9e5b;
+  --color-warn: #b8860b;
+  --color-err: #d64545;
+  --color-info: #3a7bd5;
+  --color-magenta: #c04ab0;
+  --color-blue: #3a7bd5;
+  --color-gray: #8a8a92;
+  --button-bg: #efeaf5;
+  --button-fg: #2a2433;
+  --button-border: #d8d0e2;
+  --button-hover-bg: #7c5cff;
+  --button-hover-fg: #ffffff;
+  --frame-border: #d8d0e2;
+  --subwindow-bg: #ffffff;
+  --status-bg: #efeaf5;
+  --status-fg: #7a7085;
+  --group-header-bg: #efeaf5;
+  --group-header-fg: #7c5cff;
+}

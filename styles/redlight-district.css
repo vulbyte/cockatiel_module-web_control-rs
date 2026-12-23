@@ -1,0 +1,36 @@
+/* redlight-district — warm amber/red with minimal blue light. */
+:root {
+  --color-bg: #120807;
+  --color-panel: #1a0d0b;
+  --color-elevated: #24120f;
+  --color-header: #1a0d0b;
+  --color-header-active: #2e1712;
+  --color-fg: #f0d8cc;
+  --color-fg-dim: #a07a6a;
+  --color-fg-inverse: #120807;
+  --color-border: #3a1f18;
+  --color-border-active: #e0563a;
+  --color-divider: #3a1f18;
+  --color-accent: #ff7a45;
+  --color-accent-fg: #120807;
+  --color-selection-bg: #ff7a45;
+  --color-selection-fg: #120807;
+  --color-ok: #d8c070;
+  --color-warn: #ffb347;
+  --color-err: #ff5a3c;
+  --color-info: #ff8a5c;
+  --color-magenta: #e06a8a;
+  --color-blue: #c85a3a;
+  --color-gray: #805045;
+  --button-bg: #2e1712;
+  --button-fg: #f0d8cc;
+  --button-border: #3a1f18;
+  --button-hover-bg: #ff7a45;
+  --button-hover-fg: #120807;
+  --frame-border: #3a1f18;
+  --subwindow-bg: #1a0d0b;
+  --status-bg: #120807;
+  --status-fg: #a07a6a;
+  --group-header-bg: #24120f;
+  --group-header-fg: #ff7a45;
+}

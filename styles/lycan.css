@@ -1,0 +1,37 @@
+/* lycan — OLED. Pure-black backgrounds for true black on OLED panels, with
+   pastel-yellow used for every highlight (selection, hover, focus, accents). */
+:root {
+  --color-bg: #000000;
+  --color-panel: #000000;
+  --color-elevated: #000000;
+  --color-header: #000000;
+  --color-header-active: #15150f;
+  --color-fg: #c8c8c0;
+  --color-fg-dim: #5c5c54;
+  --color-fg-inverse: #000000;
+  --color-border: #1e1e18;
+  --color-border-active: #e8e2b0;
+  --color-divider: #1e1e18;
+  --color-accent: #e8e2b0;
+  --color-accent-fg: #15150f;
+  --color-selection-bg: #e8e2b0;
+  --color-selection-fg: #15150f;
+  --color-ok: #cfe8a8;
+  --color-warn: #e8e2b0;
+  --color-err: #f0b0a0;
+  --color-info: #e8e2b0;
+  --color-magenta: #d4b8f0;
+  --color-blue: #a0c4ff;
+  --color-gray: #55554d;
+  --button-bg: #000000;
+  --button-fg: #c8c8c0;
+  --button-border: #1e1e18;
+  --button-hover-bg: #e8e2b0;
+  --button-hover-fg: #15150f;
+  --frame-border: #1e1e18;
+  --subwindow-bg: #000000;
+  --status-bg: #000000;
+  --status-fg: #5c5c54;
+  --group-header-bg: #000000;
+  --group-header-fg: #e8e2b0;
+}

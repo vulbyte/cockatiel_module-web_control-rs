@@ -1,0 +1,204 @@
+/* ==========================================================================
+   Cockatiel web-control — design tokens (default theme: modern terminal).
+   Themes in ./styles override these variables only. See
+   styles/custom_theme_template.css for the full, documented variable list.
+   ========================================================================== */
+:root {
+  /* surfaces */
+  --color-bg: #0e0e10;
+  --color-panel: #161618;
+  --color-elevated: #1d1d20;
+  --color-header: #1d1d20;
+  --color-header-active: #2a2a30;
+  /* text */
+  --color-fg: #d0d0d4;
+  --color-fg-dim: #7a7a82;
+  --color-fg-inverse: #000000;
+  /* borders */
+  --color-border: #2a2a2e;
+  --color-border-active: #4a4a52;
+  --color-divider: #2a2a2e;
+  /* accent + selection */
+  --color-accent: #22d3ee;
+  --color-accent-fg: #000000;
+  --color-selection-bg: #ffffff;
+  --color-selection-fg: #000000;
+  /* semantic */
+  --color-ok: #4ade80;
+  --color-warn: #facc15;
+  --color-err: #f87171;
+  --color-info: #22d3ee;
+  --color-magenta: #e879f9;
+  --color-blue: #60a5fa;
+  --color-gray: #6b6b73;
+  /* buttons */
+  --button-bg: #2a2a30;
+  --button-fg: #d0d0d4;
+  --button-border: #2a2a2e;
+  --button-hover-bg: #22d3ee;
+  --button-hover-fg: #000000;
+  /* frames / subwindows */
+  --frame-border: #2a2a2e;
+  --subwindow-bg: #161618;
+  /* status bar + group headers */
+  --status-bg: #000000;
+  --status-fg: #7a7a82;
+  --group-header-bg: #1a1a1d;
+  --group-header-fg: #22d3ee;
+
+  /* legacy short aliases (used by view inline styles) */
+  --bg: var(--color-bg);  --bg-pane: var(--color-panel);
+  --fg: var(--color-fg);
+  --fg-dim: var(--color-fg-dim);
+  --border: var(--color-border);
+  --border-active: var(--color-border-active);
+  --accent: var(--color-accent);
+  --green: var(--color-ok);
+  --red: var(--color-err);
+  --yellow: var(--color-warn);
+  --cyan: var(--color-info);
+  --magenta: var(--color-magenta);
+  --blue: var(--color-blue);
+  --gray: var(--color-gray);
+
+  /* requested-name aliases (equivalent to the tokens above) */
+  --button: var(--button-bg);
+  --frame_border: var(--frame-border);
+  --sub_window-background: var(--subwindow-bg);
+
+  --spacing: 0.5rem;
+  --font: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html,
+body {
+  height: 100%;
+  overflow: hidden;
+}
+
+body {
+  font-family: var(--font);
+  font-size: 0.8125rem;
+  line-height: 1.4;
+  color: var(--color-fg);
+  background: var(--color-bg);
+}
+
+#app {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+}
+
+#panes {
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+}
+
+#status-bar {
+  height: 1.5rem;
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0 0.5rem;
+  background: var(--status-bg);
+  border-top: 1px solid var(--color-border);
+  white-space: nowrap;
+  overflow: hidden;
+  font-size: 0.75rem;
+}
+
+/* Bottom hotkey hint bar (mirrors the TUI's per-window hint bar). */
+#hotkey-bar {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0 0.5rem;
+  height: 1.3rem;
+  background: var(--color-bg);
+  border-top: 1px solid var(--color-border);
+  color: var(--color-fg-dim);
+  font-size: 0.72rem;
+  white-space: nowrap;
+  overflow: hidden;
+}
+
+#hotkey-bar .hk-view {
+  color: var(--color-accent);
+  font-weight: 700;
+  flex: none;
+}
+
+#hotkey-bar .hk-global {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.status-window {
+  padding: 0 0.4rem;
+  color: var(--color-accent-fg);
+  font-weight: 700;
+}
+
+.status-btn {
+  background: var(--button-bg);
+  color: var(--button-fg);
+  border: 1px solid var(--button-border);
+  font-family: var(--font);
+  font-size: 0.72rem;
+  padding: 0 0.5rem;
+  cursor: pointer;
+  height: 1.2rem;
+}
+
+.status-btn:hover {
+  background: var(--button-hover-bg);
+  color: var(--button-hover-fg);
+}
+
+.status-conn {
+  font-weight: 700;
+}
+
+.status-conn.on {
+  color: var(--color-ok);
+}
+
+.status-conn.off {
+  color: var(--color-err);
+}
+
+.status-hints {
+  color: var(--color-fg-dim);
+}
+
+.muted {
+  color: var(--color-fg-dim);
+}
+
+.error {
+  color: var(--color-err);
+}
+
+.warn-text {
+  color: var(--color-warn);
+}
+
+.hidden {
+  display: none !important;
+}
+
+code {
+  font-family: var(--font);
+  background: var(--color-bg);
+  padding: 0 0.25rem;
+}
