@@ -63,6 +63,17 @@ bridge: `auth {token}`, `set_views {views}`, `query {query_id, sql}`,
 `prompt_response`, `module_control`. The client merges `query_result` frames the
 same way the TUI does (a port of `db.rs::update_stats_from_query`).
 
+## Remote nodes
+
+The **remote nodes** view (pane dropdown, or `?view=nodes`) manages engine
+nodes over the control-surface `node_*` queries, using the same generic
+`query`/`query_result` WebSocket channel as every other view:
+
+- `node_list` is polled while the view is open (`set_views: ["nodes"]`, 2s cadence) and renders nodes with online/pending/offline status, address, placements, and instances, plus pending approvals with Approve/Deny (`node_approve`/`node_deny`).
+- Connect form (host/IP, port, optional name, comma-separated modules defaulting to `tts-rs`, start-immediately default on) posts `node_connect` and shows accepted/online/address/placements/started plus any warning.
+- Per node: listen bind/port/enabled (`node_set_listen`), place/unplace modules (`node_place`/`node_unplace`), and remove (`node_remove`).
+- Fingerprints, tokens and join wording are never displayed.
+
 ## Module manager parity
 
 The browser modules view mirrors the TUI's spreadsheet-style interaction:

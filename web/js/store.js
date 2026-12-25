@@ -92,6 +92,17 @@ CK.state = {
   dbCleanupError: null,
   dbCleanupSeq: 0,
 
+  // remote nodes (engine control-surface `node_*` queries)
+  nodeList: { nodes: [], pending: [] },
+  nodeListError: null,
+  nodeConnectPending: false,
+  nodeConnectResult: null,
+  nodeConnectError: null,
+  nodeActionPending: null,
+  nodeActionOk: null,
+  nodeActionError: null,
+  nodeActionSeq: 0,
+
   // extended (on-demand)
   leaderboard: [],
   users: [],
@@ -432,6 +443,50 @@ CK.merge = function (queryId, success, error, blob) {
       if (CK.state.pendingProfileMutations > 0) CK.state.pendingProfileMutations--;
     }
     return "profiles";
+  }
+
+  // Remote nodes. `node_list` is the polled snapshot; `node_connect` returns a
+  // richer result (accepted/online/address/placements/started/warning); every
+  // other `node_*` write echoes {ok:true} or an error string.
+  if (queryId === "node_list") {
+    if (success && v && typeof v === "object") {
+      CK.state.nodeList = {
+        nodes: Array.isArray(v.nodes) ? v.nodes : [],
+        pending: Array.isArray(v.pending) ? v.pending : []
+      };
+      CK.state.nodeListError = null;
+    } else {
+      CK.state.nodeListError = error || "node_list failed";
+    }
+    return "nodes";
+  }
+
+  if (queryId === "node_connect") {
+    CK.state.nodeConnectPending = false;
+    if (!success) {
+      CK.state.nodeConnectError = error || "node_connect failed";
+      CK.state.nodeConnectResult = null;
+    } else if (v && v.error) {
+      CK.state.nodeConnectError = String(v.error);
+      CK.state.nodeConnectResult = null;
+    } else {
+      CK.state.nodeConnectResult = v || {};
+      CK.state.nodeConnectError = null;
+    }
+    return "nodes";
+  }
+
+  if (queryId.indexOf("node_") === 0) {
+    var nerr = null;
+    if (!success) nerr = error || (queryId + " failed");
+    else if (typeof v === "string") nerr = v;
+    else if (v && v.error) nerr = String(v.error);
+    else if (v && v.ok === false) nerr = queryId + " failed";
+    CK.state.nodeActionPending = null;
+    CK.state.nodeActionError = nerr;
+    CK.state.nodeActionOk = nerr ? null : queryId;
+    CK.state.nodeActionSeq++;
+    return "nodes";
   }
 
   // Module mutations. Their result is {ok...} or an error; keep the last error

@@ -31,6 +31,7 @@ pub enum View {
     UserManagement,
     StreamManager,
     Audit,
+    Nodes,
 }
 
 impl View {
@@ -41,6 +42,7 @@ impl View {
             "user_management" => Some(View::UserManagement),
             "stream_manager" => Some(View::StreamManager),
             "audit" => Some(View::Audit),
+            "nodes" => Some(View::Nodes),
             _ => None,
         }
     }
@@ -53,6 +55,7 @@ pub fn extended_queries(views: &[View], audit_limit: i32) -> Vec<(&'static str, 
     let user_admin = views.contains(&View::UserManagement);
     let stream = views.contains(&View::StreamManager);
     let audit = views.contains(&View::Audit);
+    let nodes = views.contains(&View::Nodes);
 
     if top_users {
         q.push(("stream_leaderboard", "{}".to_string()));
@@ -66,6 +69,9 @@ pub fn extended_queries(views: &[View], audit_limit: i32) -> Vec<(&'static str, 
     if audit {
         let limit = if audit_limit > 0 { audit_limit } else { DEFAULT_AUDIT_LIMIT };
         q.push(("audit_list", json!({ "limit": limit, "offset": 0 }).to_string()));
+    }
+    if nodes {
+        q.push(("node_list", "{}".to_string()));
     }
     q
 }
@@ -103,11 +109,20 @@ mod tests {
     }
 
     #[test]
+    fn nodes_view_polls_node_list() {
+        let q = extended_queries(&[View::Nodes], 100);
+        assert_eq!(q.len(), 1);
+        assert_eq!(q[0].0, "node_list");
+        assert_eq!(q[0].1, "{}");
+    }
+
+    #[test]
     fn view_names_round_trip() {
         assert_eq!(View::from_name("users"), Some(View::TopUsers));
         assert_eq!(View::from_name("user_management"), Some(View::UserManagement));
         assert_eq!(View::from_name("stream_manager"), Some(View::StreamManager));
         assert_eq!(View::from_name("audit"), Some(View::Audit));
+        assert_eq!(View::from_name("nodes"), Some(View::Nodes));
         assert_eq!(View::from_name("bogus"), None);
     }
 }
