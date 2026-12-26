@@ -102,6 +102,12 @@ CK.state = {
   nodeActionOk: null,
   nodeActionError: null,
   nodeActionSeq: 0,
+  // Inventory modules known per node id ([{name,description,version,...}]).
+  nodeModulesByNode: {},
+  // Active add-modules checklist: {node_id, system_name, modules, selected}.
+  // `selected` is keyed by module name and deliberately survives poll merges.
+  nodeChecklist: null,
+  nodeModuleAddPending: false,
 
   // extended (on-demand)
   leaderboard: [],
@@ -120,6 +126,90 @@ CK.pushLog = function (source, message, eventType) {
   CK.logs.push({ source: source, message: message, eventType: eventType || 1 });
   if (CK.logs.length > CK.LOG_CAP) CK.logs.splice(0, CK.logs.length - CK.LOG_CAP);
   CK.emit("logs");
+};
+
+// Remote node module inventory helpers. Kept defensive: the engine may spell
+// inventory fields `module_name` or `name`, and place the list directly on a
+// node/connect result or under `available_modules` / `inventory.modules`.
+CK.nodeModuleName = function (m) {
+  if (typeof m === "string") return m.trim();
+  if (m && typeof m === "object") {
+    var n = m.module_name || m.name || m.source_module_name || m.module || "";
+    return typeof n === "string" ? n.trim() : "";
+  }
+  return "";
+};
+
+CK.normalizeNodeModule = function (m) {
+  var name = CK.nodeModuleName(m);
+  if (!name) return null;
+  var o = (m && typeof m === "object") ? m : {};
+  var hasBinary = null;
+  if (typeof o.has_binary === "boolean") hasBinary = o.has_binary;
+  else if (typeof o.has_binary === "number") hasBinary = !!o.has_binary;
+  return {
+    name: name,
+    description: (typeof o.description === "string") ? o.description : (o.desc || ""),
+    version: (typeof o.version === "string") ? o.version : "",
+    capabilities: (typeof o.capabilities === "string") ? o.capabilities : "",
+    has_binary: hasBinary
+  };
+};
+
+CK.mergeNodeModuleLists = function (a, b) {
+  var out = [];
+  var byName = {};
+  function add(list) {
+    (Array.isArray(list) ? list : []).forEach(function (m) {
+      var n = CK.normalizeNodeModule(m);
+      if (!n) return;
+      if (byName[n.name]) {
+        var prev = byName[n.name];
+        ["description", "version", "capabilities"].forEach(function (k) {
+          if (!n[k] && prev[k]) n[k] = prev[k];
+        });
+        if (n.has_binary == null) n.has_binary = prev.has_binary;
+        out[out.indexOf(prev)] = n;
+        byName[n.name] = n;
+      } else {
+        byName[n.name] = n;
+        out.push(n);
+      }
+    });
+  }
+  add(a);
+  add(b);
+  return out;
+};
+
+CK.nodeModulesFromObject = function (obj) {
+  if (!obj || typeof obj !== "object") return [];
+  var list = [];
+  if (Array.isArray(obj.modules)) list = list.concat(obj.modules);
+  if (Array.isArray(obj.available_modules)) list = list.concat(obj.available_modules);
+  if (obj.inventory && Array.isArray(obj.inventory.modules)) {
+    list = list.concat(obj.inventory.modules);
+  }
+  return CK.mergeNodeModuleLists([], list);
+};
+
+CK.setNodeChecklist = function (nodeId, systemName, modules) {
+  var nid = (nodeId == null) ? "" : String(nodeId).trim();
+  if (!nid) return null;
+  var prev = CK.state.nodeChecklist;
+  var same = !!(prev && prev.node_id === nid);
+  var known = CK.mergeNodeModuleLists(CK.state.nodeModulesByNode[nid] || [], modules || []);
+  CK.state.nodeModulesByNode[nid] = known;
+  var name = (typeof systemName === "string") ? systemName.trim() : "";
+  if (!name && same && prev.system_name) name = prev.system_name;
+  var selected = same && prev.selected ? prev.selected : {};
+  CK.state.nodeChecklist = {
+    node_id: nid,
+    system_name: name,
+    modules: known,
+    selected: selected
+  };
+  return CK.state.nodeChecklist;
 };
 
 // Pending prompts queue.
@@ -445,16 +535,32 @@ CK.merge = function (queryId, success, error, blob) {
     return "profiles";
   }
 
-  // Remote nodes. `node_list` is the polled snapshot; `node_connect` returns a
-  // richer result (accepted/online/address/placements/started/warning); every
+  // Remote nodes. `node_list` is the polled snapshot; `node_connect` returns
+  // the dialed node plus its inventory (`modules`/`available_modules`); every
   // other `node_*` write echoes {ok:true} or an error string.
   if (queryId === "node_list") {
     if (success && v && typeof v === "object") {
+      var nlNodes = Array.isArray(v.nodes) ? v.nodes : [];
       CK.state.nodeList = {
-        nodes: Array.isArray(v.nodes) ? v.nodes : [],
+        nodes: nlNodes,
         pending: Array.isArray(v.pending) ? v.pending : []
       };
       CK.state.nodeListError = null;
+      nlNodes.forEach(function (n) {
+        if (!n || typeof n !== "object") return;
+        var nid = n.node_id || n.id || n.node_id_uuid7 || "";
+        if (!nid) return;
+        var mods = CK.nodeModulesFromObject(n);
+        if (mods.length) {
+          CK.state.nodeModulesByNode[nid] = CK.mergeNodeModuleLists(
+            CK.state.nodeModulesByNode[nid] || [], mods);
+        }
+        var cl = CK.state.nodeChecklist;
+        if (cl && cl.node_id === nid) {
+          if (mods.length) cl.modules = CK.state.nodeModulesByNode[nid];
+          if (n.name) cl.system_name = n.name;
+        }
+      });
     } else {
       CK.state.nodeListError = error || "node_list failed";
     }
@@ -466,12 +572,39 @@ CK.merge = function (queryId, success, error, blob) {
     if (!success) {
       CK.state.nodeConnectError = error || "node_connect failed";
       CK.state.nodeConnectResult = null;
-    } else if (v && v.error) {
-      CK.state.nodeConnectError = String(v.error);
+    } else if (v && (v.error || v.accepted === false)) {
+      CK.state.nodeConnectError = String((v && v.error) || "node was not accepted");
       CK.state.nodeConnectResult = null;
     } else {
-      CK.state.nodeConnectResult = v || {};
+      var cr = v || {};
+      CK.state.nodeConnectResult = cr;
       CK.state.nodeConnectError = null;
+      var cnid = cr.node_id || cr.id || cr.node_id_uuid7 || "";
+      if (cnid) {
+        CK.setNodeChecklist(cnid, cr.name || cr.system_name || "",
+          CK.nodeModulesFromObject(cr));
+      }
+    }
+    return "nodes";
+  }
+
+  if (queryId === "node_add_modules") {
+    var naerr = null;
+    if (!success) naerr = error || "node_add_modules failed";
+    else if (typeof v === "string") naerr = v;
+    else if (v && v.error) naerr = String(v.error);
+    else if (v && v.ok === false) naerr = "node_add_modules failed";
+    CK.state.nodeModuleAddPending = false;
+    CK.state.nodeActionPending = null;
+    CK.state.nodeActionError = naerr;
+    CK.state.nodeActionOk = naerr ? null : queryId;
+    CK.state.nodeActionSeq++;
+    if (!naerr) {
+      CK.state.nodeChecklist = null;
+      if (typeof CK.query === "function") {
+        CK.query("node_list", {});
+        CK.query("module_list", {});
+      }
     }
     return "nodes";
   }

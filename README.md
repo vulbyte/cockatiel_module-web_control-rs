@@ -70,9 +70,11 @@ nodes over the control-surface `node_*` queries, using the same generic
 `query`/`query_result` WebSocket channel as every other view:
 
 - `node_list` is polled while the view is open (`set_views: ["nodes"]`, 2s cadence) and renders nodes with online/pending/offline status, address, placements, and instances, plus pending approvals with Approve/Deny (`node_approve`/`node_deny`).
-- Connect form (host/IP, port, optional name, comma-separated modules defaulting to `tts-rs`, start-immediately default on) posts `node_connect` and shows accepted/online/address/placements/started plus any warning.
-- Per node: listen bind/port/enabled (`node_set_listen`), place/unplace modules (`node_place`/`node_unplace`), and remove (`node_remove`).
-- Fingerprints, tokens and join wording are never displayed.
+- Add Remote Node form takes only host/IP, port, and optional name, then posts `node_connect` `{host, port, name?}`. On success it reads the node's inventory from the result (`modules`/`available_modules`) or the matching `node_list` entry and shows a native checkbox checklist of its modules.
+- **Confirm** posts `node_add_modules` `{node_id, system_name, modules: [...selected], start: true}` and then refreshes `node_list`/`module_list`. The engine registers the selected modules as normal module-manager aliases `<system_name>-<module>` (place/edit them in the modules view; this view has no separate placement step). Existing nodes with a known inventory also expose **add modules** to reopen the checklist.
+- Checklist selections are kept in state across polling refreshes.
+- Per node: listen bind/port/enabled (`node_set_listen`), unplace modules (`node_unplace`), and remove (`node_remove`).
+- No credential material is displayed.
 
 ## Module manager parity
 

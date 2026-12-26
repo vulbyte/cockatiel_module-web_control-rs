@@ -1,6 +1,8 @@
 // remote nodes view: manage engine remote nodes over the control-surface
 // `node_*` queries. Mirrors state from `node_list` (polled while this view is
-// open via the `nodes` view interest) and never displays fingerprints/tokens.
+// open via the `nodes` view interest). Adding a node dials it with
+// `node_connect`, then lets the operator pick modules from the node's
+// inventory and submits them via `node_add_modules`.
 
 window.CK = window.CK || {};
 
@@ -8,8 +10,7 @@ CK._nodesDraft = CK._nodesDraft || {
   host: "",
   port: "",
   name: "",
-  modules: "tts-rs",
-  start: true,
+  lastConnectName: "",
   localError: null,
   nodes: {}
 };
@@ -20,8 +21,7 @@ function nodeDraft(nodeId) {
     d.nodes[nodeId] = {
       bind_addr: "0.0.0.0",
       port: "",
-      enabled: false,
-      place: ""
+      enabled: false
     };
   }
   return d.nodes[nodeId];
@@ -42,9 +42,7 @@ function nodeRss(bytes) {
 }
 
 function nodeItemName(x) {
-  if (typeof x === "string") return x;
-  if (x && typeof x === "object") return x.module_name || x.name || "";
-  return "";
+  return CK.nodeModuleName ? CK.nodeModuleName(x) : "";
 }
 
 function nodeMutation(queryId, payload, refreshAll) {
@@ -105,6 +103,10 @@ CK.registerView("nodes", "remote nodes", function (body) {
   scroll.className = "view-scroll";
   scroll.style.padding = "0.6rem";
 
+  var nl = s.nodeList || { nodes: [], pending: [] };
+  var nodes = Array.isArray(nl.nodes) ? nl.nodes : [];
+  var pending = Array.isArray(nl.pending) ? nl.pending : [];
+
   // ── Connect form ──────────────────────────────────────────────────
   var form = document.createElement("div");
   form.className = "prompt-box";
@@ -121,20 +123,6 @@ CK.registerView("nodes", "remote nodes", function (body) {
   portIn.addEventListener("input", function () { d.port = portIn.value; });
   var nameIn = nodeInput("name (optional)", d.name);
   nameIn.addEventListener("input", function () { d.name = nameIn.value; });
-  var modsIn = nodeInput("modules to place (comma-separated)", d.modules);
-  modsIn.style.minWidth = "14rem";
-  modsIn.addEventListener("input", function () { d.modules = modsIn.value; });
-
-  var startWrap = document.createElement("label");
-  startWrap.style.display = "inline-flex";
-  startWrap.style.alignItems = "center";
-  startWrap.style.gap = "0.3rem";
-  var startCb = document.createElement("input");
-  startCb.type = "checkbox";
-  startCb.checked = !!d.start;
-  startCb.addEventListener("change", function () { d.start = startCb.checked; });
-  startWrap.appendChild(startCb);
-  startWrap.appendChild(document.createTextNode("start immediately"));
 
   var row1 = document.createElement("div");
   row1.className = "modal-row";
@@ -143,13 +131,6 @@ CK.registerView("nodes", "remote nodes", function (body) {
   row1.appendChild(nodeField("port", portIn));
   row1.appendChild(nodeField("name", nameIn));
   form.appendChild(row1);
-
-  var row2 = document.createElement("div");
-  row2.className = "modal-row";
-  row2.style.flexWrap = "wrap";
-  row2.appendChild(nodeField("modules", modsIn));
-  row2.appendChild(startWrap);
-  form.appendChild(row2);
 
   function submitConnect() {
     var host = d.host.trim();
@@ -163,10 +144,10 @@ CK.registerView("nodes", "remote nodes", function (body) {
       CK.refreshView("nodes");
       return;
     }
-    var modules = d.modules.split(",").map(function (x) { return x.trim(); }).filter(function (x) { return !!x; });
-    var payload = { host: host, port: port, modules: modules, start: !!d.start };
+    var payload = { host: host, port: port };
     var name = d.name.trim();
     if (name) payload.name = name;
+    d.lastConnectName = name;
     s.nodeConnectPending = true;
     s.nodeConnectError = null;
     s.nodeConnectResult = null;
@@ -202,20 +183,10 @@ CK.registerView("nodes", "remote nodes", function (body) {
     var cr = s.nodeConnectResult;
     var res = document.createElement("div");
     res.className = "muted";
-    var placements = Array.isArray(cr.placements) ? cr.placements.map(nodeItemName).filter(Boolean) : [];
-    var startedText;
-    if (Array.isArray(cr.started)) {
-      var startedList = cr.started.map(nodeItemName).filter(Boolean);
-      startedText = startedList.length ? startedList.join(", ") : "none";
-    } else {
-      startedText = cr.started ? "yes" : "no";
-    }
-    var out = "node " + (cr.node_id || "") +
-      " · accepted=" + (cr.accepted ? "yes" : "no") +
+    var out = "node " + (cr.node_id || cr.id || "") +
+      " · accepted=" + (cr.accepted !== false ? "yes" : "no") +
       " · online=" + (cr.online ? "yes" : "no") +
-      (cr.address ? " · address=" + cr.address : "") +
-      " · placed=" + (placements.length ? placements.join(", ") : "none") +
-      " · started=" + startedText;
+      (cr.address ? " · address=" + cr.address : "");
     res.textContent = out;
     form.appendChild(res);
     if (cr.warning) {
@@ -226,6 +197,114 @@ CK.registerView("nodes", "remote nodes", function (body) {
     }
   }
   scroll.appendChild(form);
+
+  // ── Module checklist (after node_connect) ────────────────────────
+  var cl = s.nodeChecklist;
+  if (cl && cl.node_id) {
+    var clNode = null;
+    nodes.forEach(function (n) {
+      var nid = n && (n.node_id || n.id || n.node_id_uuid7);
+      if (nid && nid === cl.node_id) clNode = n;
+    });
+    var nidMods = s.nodeModulesByNode[cl.node_id] || [];
+    cl.modules = CK.mergeNodeModuleLists(cl.modules || [], nidMods);
+    if (clNode && clNode.name) cl.system_name = clNode.name;
+    else if (!cl.system_name) cl.system_name = d.lastConnectName || "";
+
+    var clBox = document.createElement("div");
+    clBox.className = "prompt-box node-checklist";
+    clBox.style.marginTop = "0.5rem";
+
+    var clTitle = document.createElement("div");
+    clTitle.style.fontWeight = "bold";
+    var clLabel = cl.system_name || cl.node_id;
+    clTitle.textContent = "add modules to " + clLabel;
+    clBox.appendChild(clTitle);
+
+    var clHint = document.createElement("div");
+    clHint.className = "muted";
+    clHint.textContent = "selected modules are added to the module manager as " +
+      clLabel + "-<module>.";
+    clBox.appendChild(clHint);
+
+    var clModules = Array.isArray(cl.modules) ? cl.modules : [];
+    var selectedNames = function () {
+      return clModules.filter(function (m) {
+        return m && m.name && cl.selected && cl.selected[m.name];
+      }).map(function (m) { return m.name; });
+    };
+
+    var confirmBtn = document.createElement("button");
+    confirmBtn.className = "btn";
+    confirmBtn.textContent = "Confirm";
+    confirmBtn.style.marginTop = "0.4rem";
+    function updateConfirmState() {
+      confirmBtn.disabled = !!s.nodeModuleAddPending || selectedNames().length === 0;
+      if (s.nodeModuleAddPending) confirmBtn.textContent = "Confirming...";
+      else confirmBtn.textContent = "Confirm";
+    }
+
+    if (!clModules.length) {
+      var wait = document.createElement("div");
+      wait.className = "muted";
+      wait.style.marginTop = "0.3rem";
+      wait.textContent = "waiting for this node's module inventory...";
+      clBox.appendChild(wait);
+    } else {
+      var listWrap = document.createElement("div");
+      listWrap.style.marginTop = "0.3rem";
+      clModules.forEach(function (m) {
+        var row = document.createElement("label");
+        row.className = "node-check";
+        row.style.display = "flex";
+        row.style.alignItems = "center";
+        row.style.gap = "0.4rem";
+        row.style.padding = "0.15rem 0";
+        var cb = document.createElement("input");
+        cb.type = "checkbox";
+        cb.checked = !!(cl.selected && cl.selected[m.name]);
+        cb.addEventListener("change", function () {
+          if (cb.checked) cl.selected[m.name] = true;
+          else delete cl.selected[m.name];
+          updateConfirmState();
+        });
+        row.appendChild(cb);
+        var txt = document.createElement("span");
+        var meta = [];
+        if (m.version) meta.push("v" + m.version);
+        if (m.capabilities) meta.push(m.capabilities);
+        if (m.has_binary === false) meta.push("no binary");
+        var line = m.name + (meta.length ? " (" + meta.join(", ") + ")" : "");
+        if (m.description) line += " — " + m.description;
+        txt.textContent = line;
+        row.appendChild(txt);
+        listWrap.appendChild(row);
+      });
+      clBox.appendChild(listWrap);
+    }
+
+    confirmBtn.addEventListener("click", function () {
+      var chosen = selectedNames();
+      if (!chosen.length || s.nodeModuleAddPending) return;
+      var nodeName = (clNode && clNode.name) || cl.system_name || cl.node_id;
+      s.nodeModuleAddPending = true;
+      s.nodeActionPending = "node_add_modules";
+      s.nodeActionError = null;
+      s.nodeActionOk = null;
+      CK.query("node_add_modules", {
+        node_id: cl.node_id,
+        system_name: nodeName,
+        modules: chosen,
+        start: true
+      });
+      CK.query("node_list", {});
+      CK.query("module_list", {});
+      CK.refreshView("nodes");
+    });
+    updateConfirmState();
+    clBox.appendChild(confirmBtn);
+    scroll.appendChild(clBox);
+  }
 
   // ── Action status line ───────────────────────────────────────────
   var actionLine = document.createElement("div");
@@ -248,10 +327,6 @@ CK.registerView("nodes", "remote nodes", function (body) {
     nle.textContent = s.nodeListError;
     scroll.appendChild(nle);
   }
-
-  var nl = s.nodeList || { nodes: [], pending: [] };
-  var nodes = Array.isArray(nl.nodes) ? nl.nodes : [];
-  var pending = Array.isArray(nl.pending) ? nl.pending : [];
 
   // ── Pending approvals ────────────────────────────────────────────
   if (pending.length) {
@@ -347,21 +422,14 @@ CK.registerView("nodes", "remote nodes", function (body) {
       }));
       plLine.appendChild(tag);
     });
-    // Add placement control.
-    var placeIn = nodeInput("module", nd.place);
-    placeIn.addEventListener("input", function () { nd.place = placeIn.value; });
-    placeIn.addEventListener("keydown", function (e) {
-      if (e.key === "Enter") { e.preventDefault(); doPlace(); }
-    });
-    function doPlace() {
-      var mname = nd.place.trim();
-      if (!mname) return;
-      nd.place = "";
-      nodeMutation("node_place", { module_name: mname, node_id: nid });
+    var knownMods = s.nodeModulesByNode[nid] || [];
+    if (knownMods.length) {
+      plLine.appendChild(document.createTextNode(" "));
+      plLine.appendChild(nodeChip("add modules", function () {
+        CK.setNodeChecklist(nid, n.name || "", knownMods);
+        CK.refreshView("nodes");
+      }));
     }
-    plLine.appendChild(nodeField("place", placeIn));
-    plLine.appendChild(document.createTextNode(" "));
-    plLine.appendChild(nodeChip("place", doPlace));
     card.appendChild(plLine);
 
     var instances = Array.isArray(n.instances) ? n.instances : [];

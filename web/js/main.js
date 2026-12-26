@@ -167,7 +167,7 @@ CK.VIEW_HOTKEYS = {
   timeline: "j/k: select · r: refresh · c: cleanup · d: delete-audit trail · l: events",
   streamManager: "type fields · Enter: submit · clear: reset · drag/type thumbnail path",
   userManagement: "j/k: row · /: filter · buttons: demerit/merit/score/rename/roles/channels/link/delete",
-  nodes: "host/port + connect · per node: approve/deny · place/unplace · listen · remove · refreshes every 2s"
+  nodes: "host/port + connect · pick modules · Confirm · per node: approve/deny · unplace/remove · listen · refreshes every 2s"
 };
 
 CK.GLOBAL_HOTKEY_HINT = "tab: focus · ctrl+h/v: split · ctrl+w: join · shift+t: change view · p: pause · o: stream-live · q: quit · U: user-db config · ctrl+shift+t: tui config";
