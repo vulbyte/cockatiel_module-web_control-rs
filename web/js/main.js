@@ -160,7 +160,7 @@ CK.VIEW_HOTKEYS = {
   logs: "1-5: filter · click tabs",
   graph: "messages/metrics toggle · [ ]: window · click a platform to toggle it",
   metrics: "click a metric · [ ]: window · source filter · refresh",
-  modules: "j/k/w/s/↑↓: row · h/l/a/d/←→: column · Enter/Space: toggle profile · Shift+S/X/D/A/L/C/R/G/Y/K/E/B/V/P/M: actions",
+  modules: "j/k/w/s/↑↓: row · h/l/a/d/←→: column · Enter/Space: toggle profile · Shift+Space: start · Shift+X/D/A/L/C/R/G/Y/K/E/B/V/P/M: actions · Shift+N: new module",
   prompts: "y/n: answer · < >: cycle prompts · Enter: submit · Esc: deny",
   users: "/: filter · click a row",
   audit: "a: approve · x: reject · r: refresh",
@@ -170,7 +170,7 @@ CK.VIEW_HOTKEYS = {
   nodes: "host/port + connect · pick modules · Confirm · per node: approve/deny · unplace/remove · listen · refreshes every 2s"
 };
 
-CK.GLOBAL_HOTKEY_HINT = "tab: focus · ctrl+h/v: split · ctrl+w: join · shift+t: change view · p: pause · o: stream-live · q: quit · U: user-db config · ctrl+shift+t: tui config";
+CK.GLOBAL_HOTKEY_HINT = "tab: focus · ctrl+h/v: split · ctrl+w: join · shift+t: change view · shift+n: new module · p: pause · o: stream-live · q: quit · U: user-db config · ctrl+shift+t: tui config";
 
 function renderHotkeyBar() {
   var bar = document.getElementById("hotkey-bar");

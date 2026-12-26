@@ -334,7 +334,7 @@ CK.registerView("modules", "module manager", function (body) {
     if (enabled) b.addEventListener("click", fn);
     bar.appendChild(b);
   }
-  chip("start", !!selName, function () { moduleSend("module_start", { name: selName }); }, "start module (S)");
+  chip("start", !!selName, function () { moduleSend("module_start", { name: selName }); }, "start module (Shift+Space)");
   chip("stop", !!selName, function () { moduleSend("module_stop", { name: selName }); }, "stop module (X)");
   chip("restart", !!selName, function () { moduleSend("module_restart", { name: selName }); }, "restart module");
   chip("delete", !!selName, function () { confirmDeleteModule(selName); }, "delete module (D)");
@@ -571,6 +571,14 @@ CK.keys.bind(function (e) {
     CK.refreshView("modules"); return true;
   }
 
+  // Shift+Space starts the selected module (moved off Shift+S).
+  if ((e.key === " " || e.key === "Spacebar") && e.shiftKey) {
+    var startRow = selectedModuleRow();
+    if (!startRow) return false;
+    moduleSend("module_start", { name: startRow.module.name });
+    return true;
+  }
+
   // Enter/Space on a selected profile column toggles that profile membership.
   if (e.key === "Enter" || e.key === " " || e.key === "Spacebar") {
     if (CK.moduleCol && CK.moduleCol.indexOf("profile:") === 0) {
@@ -600,7 +608,6 @@ CK.keys.bind(function (e) {
     if (!mname && ch !== "P" && ch !== "M" && ch !== "E") return false;
     var mm = mr ? mr.module : null;
     switch (ch) {
-      case "S": moduleSend("module_start", { name: mname }); return true;
       case "X": moduleSend("module_stop", { name: mname }); return true;
       case "D": confirmDeleteModule(mname); return true;
       case "A": moduleAction("module_update_manifest", { name: mname, autostart: !mm.autostart }); return true;
