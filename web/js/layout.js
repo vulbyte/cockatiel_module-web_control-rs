@@ -251,7 +251,7 @@ CK.renderLeaf = function (node) {
     s.addEventListener("click", function (e) { e.stopPropagation(); e.preventDefault(); fn(); });
     buttons.appendChild(s);
   };
-  mk("[W]", "pop out", function () { CK.popOut(node.view); });
+  mk("[N]", "pop out", function () { CK.popOut(node.view); });
   mk("[h]", "split horizontally", function () { CK.focusedId = node.id; CK.splitFocused("h"); });
   mk("[v]", "split vertically", function () { CK.focusedId = node.id; CK.splitFocused("v"); });
   mk("[x]", "close into sibling", function () { CK.focusedId = node.id; CK.joinFocused(); });

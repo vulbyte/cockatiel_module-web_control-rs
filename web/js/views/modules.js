@@ -340,7 +340,7 @@ CK.registerView("modules", "module manager", function (body) {
   chip("delete", !!selName, function () { confirmDeleteModule(selName); }, "delete module (D)");
   chip("autostart", !!selName, function () {
     moduleAction("module_update_manifest", { name: selName, autostart: !selModule.autostart });
-  }, "toggle autostart (A)");
+  }, "toggle autostart (Shift+S)");
   chip("live-only", !!selName, function () {
     moduleAction("module_update_manifest", { name: selName, live_only: !selModule.liveOnly });
   }, "toggle live-only (L)");
@@ -357,7 +357,7 @@ CK.registerView("modules", "module manager", function (body) {
     "empty this module's .env + config.json values, keeping keys (B)");
   chip("credentials", !!(selModule && selModule.credentials && selModule.credentials.length), function () {
     CK.showConfigEditor("module:" + selName, "env");
-  }, "edit this module's .env credentials (K)");
+  }, "edit this module's .env credentials (Shift+I)");
   chip("duplicate", !!selName, function () {
     moduleAction("module_duplicate", { name: selName });
   }, "duplicate module under a new name and start it (Y)");
@@ -610,13 +610,13 @@ CK.keys.bind(function (e) {
     switch (ch) {
       case "X": moduleSend("module_stop", { name: mname }); return true;
       case "D": confirmDeleteModule(mname); return true;
-      case "A": moduleAction("module_update_manifest", { name: mname, autostart: !mm.autostart }); return true;
+      case "S": moduleAction("module_update_manifest", { name: mname, autostart: !mm.autostart }); return true;
       case "L": moduleAction("module_update_manifest", { name: mname, live_only: !mm.liveOnly }); return true;
       case "C": CK.showModulePriceModal(mname, mm.price); return true;
       case "R": CK.showModuleRankModal(mname, mm.minRank); return true;
       case "G": CK.showModuleAuthorityModal(mname, mm.authority); return true;
       case "V": moduleSend("test_run", { suite: "all", module: mname, iterations: 20 }); return true;
-      case "K":
+      case "I":
         if (mm && mm.credentials && mm.credentials.length) CK.showConfigEditor("module:" + mname, "env");
         else showNotice("this module declares no credential fields.");
         return true;

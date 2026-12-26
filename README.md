@@ -114,8 +114,8 @@ validation, clear/Enter submit).
   kill, restart, or crash-ladder the engine or user-db itself, nor run cargo
   builds. (The engine owns module child processes, so module start/stop/restart/
   duplicate work from the web.) Removing/restarting the engine (`Shift+Z` /
-  `Ctrl+R`), the add-module folder browser/adopt flow (`Shift+N`), and pop-out
-  panes (`Shift+W` — use browser tabs or `?view=<name>` instead) stay in the TUI.
+  `Ctrl+R`), the add-module folder browser/adopt flow (`Shift+A`), and pop-out
+  panes (`Shift+N` — use browser tabs or `?view=<name>` instead) stay in the TUI.
 - **Engine RSS sampling** (`ps`-based) stays in the TUI; the web shows the
   engine's own and module-reported RAM via `module_list`.
 - **Module-manager columns:** column resize/collapse (`Shift+Left/Right`,
