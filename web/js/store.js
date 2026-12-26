@@ -654,6 +654,10 @@ CK.merge = function (queryId, success, error, blob) {
         else if (r.connected_at == null) status = "offline";
         else if (r.shutdown_at != null) status = "disconnected";
         else status = "connected";
+        var buildPercent = null;
+        if (typeof r.build_percent === "number" && isFinite(r.build_percent)) {
+          buildPercent = Math.max(0, Math.min(100, Math.floor(r.build_percent)));
+        }
         return {
           name: r.name,
           description: r.description || "",
@@ -665,6 +669,7 @@ CK.merge = function (queryId, success, error, blob) {
           autostart: !!r.autostart,
           liveOnly: !!r.live_only,
           building: !!r.building,
+          buildPercent: buildPercent,
           version: r.version || "",
           gitCommit: r.git_commit || "",
           setupUrl: r.setup_url || "",

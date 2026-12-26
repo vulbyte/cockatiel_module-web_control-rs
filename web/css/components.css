@@ -108,6 +108,22 @@ table.list tr.group-header td {
 .badge.dim { background: color-mix(in srgb, var(--color-fg-dim) 20%, transparent); color: var(--color-fg-dim); }
 .badge.cyan { background: color-mix(in srgb, var(--color-info) 20%, transparent); color: var(--color-info); }
 
+.build-progress {
+  display: inline-block;
+  width: 5rem;
+  height: 0.45rem;
+  vertical-align: middle;
+  background: color-mix(in srgb, var(--color-fg-dim) 25%, transparent);
+  border-radius: 0.2rem;
+  overflow: hidden;
+}
+
+.build-progress-fill {
+  display: block;
+  height: 100%;
+  background: var(--color-info);
+}
+
 /* Hotkey bar */
 .hotkeys {
   padding: 0.25rem 0.5rem;

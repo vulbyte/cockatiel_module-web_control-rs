@@ -148,7 +148,28 @@ function badge(text, cls, color) {
     ">" + CK.escapeHtml(text) + "</span>";
 }
 
+function isModuleBuilding(m) {
+  return !!(m && (m.building || m.status === "building"));
+}
+
+function buildPercentOf(m) {
+  return (m && typeof m.buildPercent === "number" && isFinite(m.buildPercent))
+    ? Math.max(0, Math.min(100, Math.floor(m.buildPercent)))
+    : 0;
+}
+
+function buildProgressHtml(percent) {
+  return '<span class="build-progress" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' +
+    percent + '" title="building ' + percent + '%">' +
+    '<span class="build-progress-fill" style="width:' + percent + '%"></span></span>';
+}
+
 function statusBadge(m) {
+  if (isModuleBuilding(m)) {
+    var pct = buildPercentOf(m);
+    return badge("building " + pct + "%", CK.statusClass("building"), CK.statusColor("building")) +
+      " " + buildProgressHtml(pct);
+  }
   return badge(m.status, CK.statusClass(m.status), CK.statusColor(m.status));
 }
 
@@ -265,7 +286,7 @@ function signature(rows, s) {
   rows.forEach(function (r) {
     if (r.kind === "module") {
       var m = r.module;
-      parts.push([m.name, m.status, m.lastSeen, m.avgMs, m.ramBytes, m.autostart, m.liveOnly, m.authority, m.minRank, m.price, m.version, m.gitCommit, r.group, (m.profiles || []).join(","), m.activeProfile, m.inActiveProfile ? 1 : 0, m.isLocked ? 1 : 0, m.isControl ? 1 : 0, JSON.stringify(m.profileStyles || {})].join("|"));
+      parts.push([m.name, m.status, m.lastSeen, m.avgMs, m.ramBytes, m.autostart, m.liveOnly, m.building ? 1 : 0, m.buildPercent, m.authority, m.minRank, m.price, m.version, m.gitCommit, r.group, (m.profiles || []).join(","), m.activeProfile, m.inActiveProfile ? 1 : 0, m.isLocked ? 1 : 0, m.isControl ? 1 : 0, JSON.stringify(m.profileStyles || {})].join("|"));
     } else {
       parts.push(r.kind + ":" + (r.group || ""));
     }
