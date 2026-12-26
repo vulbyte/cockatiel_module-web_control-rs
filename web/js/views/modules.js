@@ -8,7 +8,7 @@
 window.CK = window.CK || {};
 
 CK.moduleCursor = 1;
-CK.moduleCol = null;
+CK.moduleCol = "module";
 CK.profileMembershipOpen = false;
 CK._modulesSig = null;
 
@@ -35,7 +35,7 @@ function effectiveGroup(m) {
   return m.isControl ? "control" : groupForPosition(m.position);
 }
 
-// Row navigation mirrors the TUI: group headers are display-only, so j/k/w/s
+// Row navigation mirrors the TUI: group headers are display-only, so w/s
 // and Up/Down skip them and land on the engine row or a module row.
 function isSelectableRow(r) {
   return r && (r.kind === "engine" || r.kind === "module");
@@ -66,7 +66,7 @@ function nextSelectable(rows, idx, dir) {
 function columnIdsFor(profileCols) {
   var ids = ["module", "status", "contact", "time", "ram"];
   profileCols.forEach(function (pc) { ids.push("profile:" + pc.name); });
-  ids.push("live", "role", "rank", "cost", "semver", "git");
+  ids.push("live", "auto", "role", "rank", "cost", "semver", "git");
   return ids;
 }
 
@@ -304,7 +304,7 @@ CK.registerView("modules", "module manager", function (body) {
   CK.moduleCursor = nearestSelectable(rows, CK.moduleCursor);
   var profileCols = profileColumns(s);
   var colIds = columnIdsFor(profileCols);
-  if (CK.moduleCol && colIds.indexOf(CK.moduleCol) < 0) CK.moduleCol = null;
+  if (CK.moduleCol && colIds.indexOf(CK.moduleCol) < 0) CK.moduleCol = "module";
 
   var sig = signature(rows, s);
   if (sig === CK._modulesSig && body.querySelector(".modules-root")) {
@@ -334,40 +334,40 @@ CK.registerView("modules", "module manager", function (body) {
     if (enabled) b.addEventListener("click", fn);
     bar.appendChild(b);
   }
-  chip("start", !!selName, function () { moduleSend("module_start", { name: selName }); }, "start module (Shift+Space)");
-  chip("stop", !!selName, function () { moduleSend("module_stop", { name: selName }); }, "stop module (X)");
+  chip("start", !!selName, function () { moduleSend("module_start", { name: selName }); }, "start module (Enter on Status)");
+  chip("stop", !!selName, function () { moduleSend("module_stop", { name: selName }); }, "stop module (Enter on Status)");
   chip("restart", !!selName, function () { moduleSend("module_restart", { name: selName }); }, "restart module");
-  chip("delete", !!selName, function () { confirmDeleteModule(selName); }, "delete module (D)");
+  chip("delete", !!selName, function () { confirmDeleteModule(selName); }, "delete module (Shift+Backspace)");
   chip("autostart", !!selName, function () {
     moduleAction("module_update_manifest", { name: selName, autostart: !selModule.autostart });
-  }, "toggle autostart (Shift+S)");
+  }, "toggle autostart (Enter on AUTO)");
   chip("live-only", !!selName, function () {
     moduleAction("module_update_manifest", { name: selName, live_only: !selModule.liveOnly });
-  }, "toggle live-only (L)");
+  }, "toggle live-only (Enter on LIVE)");
   chip("price", !!selName, function () {
     CK.showModulePriceModal(selName, selModule.price);
-  }, "edit per-use cost in points (C)");
+  }, "edit per-use cost in points (Enter on COST)");
   chip("rank", !!selName, function () {
     CK.showModuleRankModal(selName, selModule.minRank);
-  }, "edit minimum rank 0-1 (R)");
+  }, "edit minimum rank 0-1 (Enter on ROLE/RANK)");
   chip("authority", !!selName, function () {
     CK.showModuleAuthorityModal(selName, selModule.authority);
-  }, "edit authority tier (G)");
+  }, "edit authority tier (Enter on ROLE)");
   chip("clear config", !!selName, function () { confirmClearModuleConfig(selName); },
-    "empty this module's .env + config.json values, keeping keys (B)");
+    "empty this module's .env + config.json values, keeping keys");
   chip("credentials", !!(selModule && selModule.credentials && selModule.credentials.length), function () {
     CK.showConfigEditor("module:" + selName, "env");
-  }, "edit this module's .env credentials (Shift+I)");
+  }, "edit this module's .env credentials (Enter on MODULE)");
   chip("duplicate", !!selName, function () {
     moduleAction("module_duplicate", { name: selName });
-  }, "duplicate module under a new name and start it (Y)");
+  }, "duplicate module under a new name and start it (C)");
   chip("config", true, function () {
     CK.showConfigEditor(selectedTarget(sel), "json");
-  }, "edit the selected module's or the engine's config.json/.env (E)");
-  chip("tests", !!selName, function () { moduleSend("test_run", { suite: "all", module: selName, iterations: 20 }); }, "run compliance tests (V)");
-  chip("profiles", true, function () { CK.showProfilesModal(); }, "manage module profiles (Shift+P)");
-  chip("dbs", true, function () { CK.showDbManager(); }, "inspect databases and clean up stats.db (Shift+M)");
-  chip("pause/resume", true, function () { CK.query("pipeline_set_paused", { paused: !s.pipelinePaused }); }, "toggle the engine dispatch gate (p)");
+  }, "edit the selected module's or the engine's config.json/.env (Enter on MODULE)");
+  chip("tests", !!selName, function () { moduleSend("test_run", { suite: "all", module: selName, iterations: 20 }); }, "run compliance tests (T)");
+  chip("profiles", true, function () { CK.showProfilesModal(); }, "manage module profiles (P)");
+  chip("dbs", true, function () { CK.showDbManager(); }, "inspect databases and clean up stats.db");
+  chip("pause/resume", true, function () { CK.query("pipeline_set_paused", { paused: !s.pipelinePaused }); }, "toggle the engine dispatch gate");
   if (s.moduleActionError) {
     var err = document.createElement("span");
     err.className = "error";
@@ -387,7 +387,7 @@ CK.registerView("modules", "module manager", function (body) {
   var colgroup = "<colgroup>" +
     "<col style='width:16ch'><col style='width:12ch'><col style='width:8ch'><col style='width:8ch'><col style='width:8ch'>";
   profileCols.forEach(function () { colgroup += "<col style='width:5ch'>"; });
-  colgroup += "<col style='width:5ch'><col style='width:7ch'><col style='width:9ch'><col style='width:6ch'><col style='width:9ch'><col style='width:11ch'>" +
+  colgroup += "<col style='width:5ch'><col style='width:5ch'><col style='width:7ch'><col style='width:9ch'><col style='width:6ch'><col style='width:9ch'><col style='width:11ch'>" +
     "</colgroup>";
   function th(label, cid, extra) {
     return "<th data-col='" + attr(cid) + "'" +
@@ -401,7 +401,7 @@ CK.registerView("modules", "module manager", function (body) {
       (pc.color ? " style='color:" + attr(pc.color) + "'" : "") +
       " title='" + attr(pc.name) + "'");
   });
-  headCells += th("LIVE", "live") + th("ROLE", "role") + th("RANK", "rank") +
+  headCells += th("LIVE", "live") + th("AUTO", "auto") + th("ROLE", "role") + th("RANK", "rank") +
     th("COST", "cost") + th("SEMVER", "semver") + th("GIT", "git");
   tbl.innerHTML = colgroup + "<thead><tr>" + headCells + "</tr></thead>";
   var tbody = document.createElement("tbody");
@@ -447,6 +447,7 @@ CK.registerView("modules", "module manager", function (body) {
         "<td class='" + ramClass(m.ramBytes) + "'>" + ramLabel(m.ramBytes) + "</td>" +
         profileCols.map(function (pc) { return profileCellHtml(m, pc); }).join("") +
         "<td>" + (m.liveOnly ? "L" : "") + "</td>" +
+        "<td>" + (m.autostart ? "A" : "") + "</td>" +
         "<td" + (roleColor ? " style='color:" + CK.escapeHtml(roleColor) + "'" : "") + ">" + CK.escapeHtml(role) + "</td>" +
         "<td>" + (m.minRank > 0 ? CK.escapeHtml(CK.rankTier(m.minRank)) : "") + "</td>" +
         "<td>" + (m.price > 0 ? m.price + "p" : "") + "</td>" +
@@ -537,20 +538,20 @@ CK.keys.bind(function (e) {
   var rows = buildRows(CK.state);
   var cols = columnIdsFor(profileColumns(CK.state));
 
-  // Row navigation: j/k/w/s + Up/Down, skipping group headers like the TUI.
-  if (e.key === "j" || e.key === "s" || e.key === "ArrowDown") {
+  // Row navigation: w/s + Up/Down, skipping group headers like the TUI.
+  if (e.key === "s" || e.key === "ArrowDown") {
     if (e.shiftKey) return false;
     CK.moduleCursor = nextSelectable(rows, CK.moduleCursor, 1);
     CK.refreshView("modules"); return true;
   }
-  if (e.key === "k" || e.key === "w" || e.key === "ArrowUp") {
+  if (e.key === "w" || e.key === "ArrowUp") {
     if (e.shiftKey) return false;
     CK.moduleCursor = nextSelectable(rows, CK.moduleCursor, -1);
     CK.refreshView("modules"); return true;
   }
 
-  // Column navigation at any scroll: h/l/a/d + Left/Right.
-  if (e.key === "h" || e.key === "a" || e.key === "ArrowLeft") {
+  // Column navigation: a/d + Left/Right.
+  if (e.key === "a" || e.key === "ArrowLeft") {
     if (e.shiftKey) return false;
     if (!cols.length) return false;
     if (!CK.moduleCol) CK.moduleCol = cols[cols.length - 1];
@@ -560,7 +561,7 @@ CK.keys.bind(function (e) {
     }
     CK.refreshView("modules"); return true;
   }
-  if (e.key === "l" || e.key === "d" || e.key === "ArrowRight") {
+  if (e.key === "d" || e.key === "ArrowRight") {
     if (e.shiftKey) return false;
     if (!cols.length) return false;
     if (!CK.moduleCol) CK.moduleCol = cols[0];
@@ -571,28 +572,55 @@ CK.keys.bind(function (e) {
     CK.refreshView("modules"); return true;
   }
 
-  // Shift+Space starts the selected module (moved off Shift+S).
-  if ((e.key === " " || e.key === "Spacebar") && e.shiftKey) {
-    var startRow = selectedModuleRow();
-    if (!startRow) return false;
-    moduleSend("module_start", { name: startRow.module.name });
-    return true;
-  }
-
-  // Enter/Space on a selected profile column toggles that profile membership.
-  if (e.key === "Enter" || e.key === " " || e.key === "Spacebar") {
-    if (CK.moduleCol && CK.moduleCol.indexOf("profile:") === 0) {
-      var sel = selectedModuleRow();
-      if (!sel) return true;
-      var pname = CK.moduleCol.slice("profile:".length);
-      if (sel.module.isLocked) {
+  // Enter edits/toggles the highlighted cell (Space keeps the profile toggle).
+  if (e.key === "Enter" || ((e.key === " " || e.key === "Spacebar") && CK.moduleCol && CK.moduleCol.indexOf("profile:") === 0)) {
+    var col = CK.moduleCol;
+    if (!col) return true;
+    var selRow = selectedRow(rows);
+    var mr = (selRow && selRow.kind === "module") ? selRow : null;
+    var mm = mr ? mr.module : null;
+    var mname = mm ? mm.name : null;
+    if (col === "module") {
+      CK.showConfigEditor(selectedTarget(selRow), "json");
+      return true;
+    }
+    if (col === "status") {
+      if (!mr) return true;
+      var running = mm.status === "connected" || mm.status === "starting" || mm.status === "building" || isModuleBuilding(mm);
+      moduleSend(running ? "module_stop" : "module_start", { name: mname });
+      return true;
+    }
+    if (col === "live") {
+      if (mm) moduleAction("module_update_manifest", { name: mname, live_only: !mm.liveOnly });
+      return true;
+    }
+    if (col === "auto") {
+      if (mm) moduleAction("module_update_manifest", { name: mname, autostart: !mm.autostart });
+      return true;
+    }
+    if (col === "role") {
+      if (mm) CK.showModuleAuthorityModal(mname, mm.authority);
+      return true;
+    }
+    if (col === "rank") {
+      if (mm) CK.showModuleRankModal(mname, mm.minRank);
+      return true;
+    }
+    if (col === "cost") {
+      if (mm) CK.showModulePriceModal(mname, mm.price);
+      return true;
+    }
+    if (col.indexOf("profile:") === 0) {
+      if (!mr) return true;
+      var pname = col.slice("profile:".length);
+      if (mm.isLocked) {
         showNotice("this module is always-on and cannot be changed in a profile.");
       } else {
-        toggleProfileMembership(sel.module.name, pname);
+        toggleProfileMembership(mname, pname);
       }
       return true;
     }
-    return false;
+    return true;
   }
 
   if (e.key === "Escape") {
@@ -600,32 +628,36 @@ CK.keys.bind(function (e) {
     return false;
   }
 
-  // TUI-style shifted module actions.
+  // Shift+Backspace deletes the selected module.
+  if (e.key === "Backspace" && e.shiftKey) {
+    var delRow = selectedModuleRow();
+    if (!delRow) return true;
+    confirmDeleteModule(delRow.module.name);
+    return true;
+  }
+
+  // The reduced 60% action set: C copy, T test, P profiles, N add/connect hint.
   var ch = shiftLetter(e);
   if (ch) {
-    var mr = selectedModuleRow();
-    var mname = mr ? mr.module.name : null;
-    if (!mname && ch !== "P" && ch !== "M" && ch !== "E") return false;
-    var mm = mr ? mr.module : null;
+    var row = selectedModuleRow();
+    var rowName = row ? row.module.name : null;
     switch (ch) {
-      case "X": moduleSend("module_stop", { name: mname }); return true;
-      case "D": confirmDeleteModule(mname); return true;
-      case "S": moduleAction("module_update_manifest", { name: mname, autostart: !mm.autostart }); return true;
-      case "L": moduleAction("module_update_manifest", { name: mname, live_only: !mm.liveOnly }); return true;
-      case "C": CK.showModulePriceModal(mname, mm.price); return true;
-      case "R": CK.showModuleRankModal(mname, mm.minRank); return true;
-      case "G": CK.showModuleAuthorityModal(mname, mm.authority); return true;
-      case "V": moduleSend("test_run", { suite: "all", module: mname, iterations: 20 }); return true;
-      case "I":
-        if (mm && mm.credentials && mm.credentials.length) CK.showConfigEditor("module:" + mname, "env");
-        else showNotice("this module declares no credential fields.");
+      case "C":
+        if (!rowName) return false;
+        moduleAction("module_duplicate", { name: rowName });
         return true;
-      case "E": CK.showConfigEditor(mname ? ("module:" + mname) : "engine", "json"); return true;
-      case "B": confirmClearModuleConfig(mname); return true;
-      case "Y": moduleAction("module_duplicate", { name: mname }); return true;
-      case "P": CK.showProfilesModal(); return true;
-      case "M": CK.showDbManager(); return true;
-      default: return false;
+      case "T":
+        if (!rowName) return false;
+        moduleSend("test_run", { suite: "all", module: rowName, iterations: 20 });
+        return true;
+      case "P":
+        CK.showProfilesModal();
+        return true;
+      case "N":
+        showNotice("Add: the local module folder browser is TUI-only (N opens the chooser in the TUI). Use the Remote Nodes view to connect a node in the browser.");
+        return true;
+      default:
+        return false;
     }
   }
   return false;
@@ -801,7 +833,7 @@ CK.showModuleAuthorityModal = function (name, current) {
   row.className = "modal-row";
   var hint = document.createElement("span");
   hint.className = "hint";
-  hint.textContent = "j/k: move · Enter: save · Esc: cancel";
+  hint.textContent = "w/s or ↑/↓: move · Enter: save · Esc: cancel";
   row.appendChild(hint);
   var saveBtn = document.createElement("button");
   saveBtn.className = "btn";
@@ -1240,10 +1272,10 @@ CK.keys.bind(function (e) {
   var auth = CK._authorityModal;
   if (auth && document.body.contains(auth.ov)) {
     if (e.key === "Escape") { auth.ov.remove(); return true; }
-    if (e.key === "j" || e.key === "s" || e.key === "ArrowDown") {
+    if (e.key === "s" || e.key === "ArrowDown") {
       auth.setSelected(auth.getSelected() + 1); return true;
     }
-    if (e.key === "k" || e.key === "w" || e.key === "ArrowUp") {
+    if (e.key === "w" || e.key === "ArrowUp") {
       auth.setSelected(auth.getSelected() - 1); return true;
     }
     if (e.key === "Enter") { auth.save(); return true; }

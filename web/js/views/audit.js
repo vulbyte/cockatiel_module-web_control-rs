@@ -144,20 +144,15 @@ CK.keys.bind(function (e) {
   if (!CK.isViewFocused("audit")) return false;
   var entries = CK.state.auditEntries || [];
   var len = entries.length;
-  if (e.key === "j" || e.key === "s" || e.key === "ArrowDown") {
+  if (e.key === "s" || e.key === "ArrowDown") {
     if (len) CK.auditCursor = Math.min(len - 1, CK.auditCursor + 1);
     CK.refreshView("audit"); return true;
   }
-  if (e.key === "k" || e.key === "w" || e.key === "ArrowUp") {
+  if (e.key === "w" || e.key === "ArrowUp") {
     CK.auditCursor = Math.max(0, CK.auditCursor - 1);
     CK.refreshView("audit"); return true;
   }
-  if (e.key === "g") { CK.auditCursor = 0; CK.refreshView("audit"); return true; }
-  if (e.key === "G") { CK.auditCursor = Math.max(0, len - 1); CK.refreshView("audit"); return true; }
   if (e.key === "PageDown") { CK.auditCursor = Math.min(Math.max(0, len - 1), CK.auditCursor + 10); CK.refreshView("audit"); return true; }
   if (e.key === "PageUp") { CK.auditCursor = Math.max(0, CK.auditCursor - 10); CK.refreshView("audit"); return true; }
-  if (e.key === "a") { CK.auditApprove(entries[CK.auditCursor]); return true; }
-  if (e.key === "x") { CK.auditReject(entries[CK.auditCursor]); return true; }
-  if (e.key === "r") { auditRefresh(); return true; }
   return false;
 });

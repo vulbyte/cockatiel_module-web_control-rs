@@ -88,16 +88,14 @@ CK.keys.bind(function (e) {
     return !CK.userFilter || (en.username || "").toLowerCase().indexOf(CK.userFilter.trim().toLowerCase()) >= 0;
   });
   var len = entries.length;
-  if (e.key === "j" || e.key === "s" || e.key === "ArrowDown") {
+  if (e.key === "s" || e.key === "ArrowDown") {
     if (len) CK.userCursor = Math.min(len - 1, CK.userCursor + 1);
     CK.refreshView("users"); return true;
   }
-  if (e.key === "k" || e.key === "w" || e.key === "ArrowUp") {
+  if (e.key === "w" || e.key === "ArrowUp") {
     CK.userCursor = Math.max(0, CK.userCursor - 1);
     CK.refreshView("users"); return true;
   }
-  if (e.key === "g") { CK.userCursor = 0; CK.refreshView("users"); return true; }
-  if (e.key === "G") { CK.userCursor = Math.max(0, len - 1); CK.refreshView("users"); return true; }
   if (e.key === "/") {
     var inp = document.querySelector(".pane.active .prompt-input");
     if (inp) { inp.focus(); inp.select(); }

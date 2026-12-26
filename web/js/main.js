@@ -68,15 +68,7 @@ CK.buildKeymap = function (fileCfg) {
     "BackTab": "FocusPrev",
     "q": "Quit",
     "Ctrl+v": "SplitVertical",
-    "Ctrl+h": "SplitHorizontal",
-    "Ctrl+w": "JoinPanes",
-    "Shift+T": "WindowToggle",
-    "p": "TogglePipelinePause",
-    "o": "ToggleStreamLive",
-    "U": "EditUserDbConfig",
-    "Ctrl+Shift+T": "EditTuiConfig",
-    "Shift+N": "PopOut",
-    "Shift+A": "OpenModuleBrowser"
+    "Ctrl+h": "SplitHorizontal"
   };
   function merge(section) {
     if (!section || typeof section !== "object") return;
@@ -90,9 +82,12 @@ CK.buildKeymap = function (fileCfg) {
   var out = {};
   Object.keys(map).forEach(function (k) {
     var n = normKey(k);
-    // Ctrl+C is copy in a browser. The shared TUI keymap binds it to Quit;
-    // ignore that one binding here so the operator can still copy text.
+    // Browser-owned shortcuts stay native: Ctrl+C copies, Ctrl+W closes the
+    // tab, Ctrl+T opens a new tab. The shared TUI keymap binds those to
+    // Quit/JoinPanes/PopOut, so ignore them here.
     if (n === "c:c" && map[k] === "Quit") return;
+    if (n === "c:w") return;
+    if (n === "c:t") return;
     if (n) out[n] = map[k];
   });
   CK.KEYMAP = out;
@@ -112,17 +107,7 @@ CK.dispatchAction = function (action) {
     case "SplitVertical": CK.splitFocused("v"); return true;
     case "SplitHorizontal": CK.splitFocused("h"); return true;
     case "JoinPanes": CK.joinFocused(); return true;
-    case "WindowToggle": {
-      var leafNode = CK.findLeaf(CK.tree, CK.focusedId);
-      var pane = document.querySelector('.pane[data-id="' + CK.focusedId + '"] .pane-label');
-      if (leafNode && pane) CK.openDropdown(leafNode, pane);
-      return true;
-    }
-    case "TogglePipelinePause": CK.query("pipeline_set_paused", { paused: !CK.state.pipelinePaused }); return true;
-    case "ToggleStreamLive": CK.query("stream_set_live", { live: !CK.state.streamLive }); return true;
     case "Quit": CK.showQuitModal(); return true;
-    case "EditUserDbConfig": CK.showConfigEditor("user-db", "json"); return true;
-    case "EditTuiConfig": CK.showConfigEditor("tui", "json"); return true;
     default: return false;
   }
 };
@@ -159,20 +144,20 @@ CK.keys.bind(function (e) {
 // TUI's per-window hint bar).
 CK.VIEW_HOTKEYS = {
   info: "",
-  logs: "1-5: filter · click tabs",
-  graph: "messages/metrics toggle · [ ]: window · click a platform to toggle it",
-  metrics: "click a metric · [ ]: window · source filter · refresh",
-  modules: "j/k/w/s/↑↓: row · h/l/a/d/←→: column · Enter/Space: toggle profile · Shift+Space: start · Shift+X/D/S/L/C/R/G/Y/I/E/B/V/P/M/F: actions · Shift+A: new module · Shift+N: pop out",
+  logs: "w/s or ↑↓: scroll",
+  graph: "click a platform to toggle it · [ ]: window",
+  metrics: "click a metric · source filter",
+  modules: "w/s/↑↓: row · a/d/←→: column · Enter: edit/toggle cell · C: copy · T: test · P: profiles · Shift+Backspace: delete · N: add/connect hint",
   prompts: "y/n: answer · < >: cycle prompts · Enter: submit · Esc: deny",
   users: "/: filter · click a row",
-  audit: "a: approve · x: reject · r: refresh",
-  timeline: "j/k: select · r: refresh · c: cleanup · d: delete-audit trail · l: events",
+  audit: "w/s or ↑↓: row · click approve/reject/refresh",
+  timeline: "w/s: select · click buttons for refresh/cleanup/events",
   streamManager: "type fields · Enter: submit · clear: reset · drag/type thumbnail path",
-  userManagement: "j/k: row · /: filter · buttons: demerit/merit/score/rename/roles/channels/link/delete",
+  userManagement: "w/s: row · /: filter · buttons: demerit/merit/score/rename/roles/channels/link/delete",
   nodes: "host/port + connect · pick modules · Confirm · per node: approve/deny · unplace/remove · listen · refreshes every 2s"
 };
 
-CK.GLOBAL_HOTKEY_HINT = "tab: focus · ctrl+h/v: split · ctrl+w: join · shift+t: change view · shift+a: new module · shift+n: pop out · p: pause · o: stream-live · q: quit · U: user-db config · ctrl+shift+t: tui config";
+CK.GLOBAL_HOTKEY_HINT = "tab: focus · ctrl+v/h: split · q: quit (ctrl+t popout is TUI-only; ctrl+w stays browser close)";
 
 function renderHotkeyBar() {
   var bar = document.getElementById("hotkey-bar");

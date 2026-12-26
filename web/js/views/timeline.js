@@ -271,30 +271,16 @@ CK.keys.bind(function (e) {
   if (!CK.isViewFocused("timeline")) return false;
   var list = CK.timelineShowingAudit ? (CK.state.deleteAudit || []) : (CK.state.timelineEvents || []);
   var len = list.length;
-  if (e.key === "j" || e.key === "s" || e.key === "ArrowDown") {
+  if (e.key === "s" || e.key === "ArrowDown") {
     if (len) CK.timelineCursor = Math.min(len - 1, CK.timelineCursor + 1);
     CK.refreshView("timeline"); return true;
   }
-  if (e.key === "k" || e.key === "w" || e.key === "ArrowUp") {
+  if (e.key === "w" || e.key === "ArrowUp") {
     CK.timelineCursor = Math.max(0, CK.timelineCursor - 1);
     CK.refreshView("timeline"); return true;
   }
-  if (e.key === "g") { CK.timelineCursor = 0; CK.refreshView("timeline"); return true; }
-  if (e.key === "G") { CK.timelineCursor = Math.max(0, len - 1); CK.refreshView("timeline"); return true; }
   if (e.key === "PageDown") { CK.timelineCursor = Math.min(Math.max(0, len - 1), CK.timelineCursor + 10); CK.refreshView("timeline"); return true; }
   if (e.key === "PageUp") { CK.timelineCursor = Math.max(0, CK.timelineCursor - 10); CK.refreshView("timeline"); return true; }
-  if (e.key === "r") { timelineRefresh(); return true; }
-  if (e.key === "c" && !CK.timelineShowingAudit) { CK.showTimelineCleanupModal(); return true; }
-  if (e.key === "d" || e.key === "ArrowRight") {
-    CK.timelineShowingAudit = true; CK.timelineCursor = 0;
-    CK.query("timeline_delete_audit", { limit: 100, offset: 0 });
-    CK.refreshView("timeline"); return true;
-  }
-  if (e.key === "l" || e.key === "h" || e.key === "a" || e.key === "ArrowLeft") {
-    CK.timelineShowingAudit = false; CK.timelineCursor = 0;
-    CK.query("timeline_list", timelineQuery());
-    CK.refreshView("timeline"); return true;
-  }
   return false;
 });
 

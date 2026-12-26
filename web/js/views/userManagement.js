@@ -115,7 +115,7 @@ CK.showUmListModal = function (opts) {
   row.className = "modal-row";
   var hint = document.createElement("span");
   hint.className = "hint";
-  hint.textContent = "j/k: select · Enter: choose · Esc: cancel";
+  hint.textContent = "w/s or ↑/↓: select · Enter: choose · Esc: cancel";
   row.appendChild(hint);
   var ok = document.createElement("button");
   ok.className = "btn";
@@ -438,10 +438,10 @@ CK.keys.bind(function (e) {
   var lm = CK._umListModal;
   if (lm && document.body.contains(lm.ov)) {
     if (e.key === "Escape") { umCloseListModal(); return true; }
-    if (e.key === "j" || e.key === "s" || e.key === "ArrowDown") {
+    if (e.key === "s" || e.key === "ArrowDown") {
       lm.setSelected(lm.getSelected() + 1); return true;
     }
-    if (e.key === "k" || e.key === "w" || e.key === "ArrowUp") {
+    if (e.key === "w" || e.key === "ArrowUp") {
       lm.setSelected(lm.getSelected() - 1); return true;
     }
     if (e.key === "Enter") { lm.pick(lm.getSelected()); return true; }
@@ -451,16 +451,14 @@ CK.keys.bind(function (e) {
   if (!CK.isViewFocused("userManagement")) return false;
   var users = umFiltered();
   var len = users.length;
-  if (e.key === "j" || e.key === "s" || e.key === "ArrowDown") {
+  if (e.key === "s" || e.key === "ArrowDown") {
     if (len) CK.umCursor = Math.min(len - 1, CK.umCursor + 1);
     CK.refreshView("userManagement"); return true;
   }
-  if (e.key === "k" || e.key === "w" || e.key === "ArrowUp") {
+  if (e.key === "w" || e.key === "ArrowUp") {
     CK.umCursor = Math.max(0, CK.umCursor - 1);
     CK.refreshView("userManagement"); return true;
   }
-  if (e.key === "g") { CK.umCursor = 0; CK.refreshView("userManagement"); return true; }
-  if (e.key === "G") { CK.umCursor = Math.max(0, len - 1); CK.refreshView("userManagement"); return true; }
   if (e.key === "PageDown") { CK.umCursor = Math.min(Math.max(0, len - 1), CK.umCursor + 10); CK.refreshView("userManagement"); return true; }
   if (e.key === "PageUp") { CK.umCursor = Math.max(0, CK.umCursor - 10); CK.refreshView("userManagement"); return true; }
   if (e.key === "/") {
